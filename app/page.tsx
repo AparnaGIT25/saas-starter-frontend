@@ -2,338 +2,393 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
 
 export default function LandingPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [billing, setBilling] = useState<'monthly' | 'yearly'>('monthly');
+
+  // Only redirect if CONFIRMED logged in — not during loading
   useEffect(() => {
-    // If already logged in, skip landing → go to dashboard
-    if (!loading && user) router.push('/dashboard');
+    if (!loading && user) {
+      router.push('/dashboard');
+    }
   }, [user, loading]);
 
+  // Show landing page while auth is loading
+  // Never show a blank screen or redirect prematurely
   const prices = {
     monthly: { pro: '$29', enterprise: '$99' },
     yearly: { pro: '$23', enterprise: '$79' },
   };
 
   const features = [
-    {
-      icon: '🔐',
-      title: 'JWT Authentication',
-      desc: 'Secure login with bcrypt hashing, refresh tokens, and protected routes',
-      color: 'bg-brand-faint text-brand-muted',
-    },
-    {
-      icon: '🏢',
-      title: 'Multi-Tenant',
-      desc: 'Complete data isolation between organizations out of the box',
-      color: 'bg-emerald-500/10 text-emerald-400',
-    },
-    {
-      icon: '🛡️',
-      title: 'RBAC',
-      desc: 'Owner, Admin, Member roles with route-level guards',
-      color: 'bg-amber-500/10 text-amber-400',
-    },
-    {
-      icon: '💳',
-      title: 'Stripe Billing',
-      desc: 'Subscriptions, webhooks, and billing portal all wired up',
-      color: 'bg-blue-500/10 text-blue-400',
-    },
-    {
-      icon: '✉️',
-      title: 'Email Invites',
-      desc: 'Secure token-based team invites with expiry and edge cases',
-      color: 'bg-rose-500/10 text-rose-400',
-    },
-    {
-      icon: '🚀',
-      title: 'Deploy Ready',
-      desc: 'Vercel + Railway deployment with environment management',
-      color: 'bg-violet-500/10 text-violet-400',
-    },
+    { icon: '🔐', title: 'JWT Auth', desc: 'Secure login with bcrypt hashing and protected routes', color: 'rgba(83,74,183,0.12)', border: 'rgba(83,74,183,0.2)' },
+    { icon: '🏢', title: 'Multi-tenant', desc: 'Complete data isolation between organizations', color: 'rgba(29,158,117,0.12)', border: 'rgba(29,158,117,0.2)' },
+    { icon: '🛡️', title: 'RBAC', desc: 'Owner, Admin, Member roles with route-level guards', color: 'rgba(239,159,39,0.12)', border: 'rgba(239,159,39,0.2)' },
+    { icon: '💳', title: 'Stripe billing', desc: 'Subscriptions, webhooks, and billing portal', color: 'rgba(29,100,180,0.12)', border: 'rgba(29,100,180,0.2)' },
+    { icon: '✉️', title: 'Email invites', desc: 'Secure token-based team invites with expiry', color: 'rgba(212,83,126,0.12)', border: 'rgba(212,83,126,0.2)' },
+    { icon: '🚀', title: 'Deploy ready', desc: 'Vercel + Railway one-click deployment', color: 'rgba(99,153,34,0.12)', border: 'rgba(99,153,34,0.2)' },
   ];
 
   return (
-    <div className="min-h-screen bg-dark-bg text-white selection:bg-brand selection:text-white pb-20">
+    <div style={{ background: '#0a0a0f', minHeight: '100vh' }}>
+
       {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-dark-bg/80 backdrop-blur-md border-b border-dark-border">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-brand rounded-lg flex items-center justify-center">
-              <span className="text-white text-xs font-bold">S</span>
-            </div>
-            <span className="font-semibold text-white/90">SaaS Starter</span>
+      <motion.nav
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        style={{
+          position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
+          background: 'rgba(10,10,15,0.85)',
+          backdropFilter: 'blur(12px)',
+          borderBottom: '0.5px solid rgba(255,255,255,0.07)',
+        }}
+      >
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 28, height: 28, background: '#534AB7', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: '#EEEDFE' }}>S</div>
+            <span style={{ fontSize: 14, fontWeight: 500, color: '#fff' }}>SaaS Starter</span>
           </div>
-          <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm text-white/50 hover:text-white/90 transition">Features</a>
-            <a href="#pricing" className="text-sm text-white/50 hover:text-white/90 transition">Pricing</a>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 32, position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>
+            <a href="#features" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', transition: 'color 0.2s' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.9)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>
+              Features
+            </a>
+            <a href="#pricing" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', transition: 'color 0.2s' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.9)')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.5)')}>
+              Pricing
+            </a>
           </div>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="text-sm text-white/60 hover:text-white/90 transition">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Link href="/login" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', textDecoration: 'none', transition: 'color 0.2s' }}>
               Sign in
             </Link>
-            <Link
-              href="/register"
-              className="dark-btn"
-            >
-              Get started free
-            </Link>
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+              <Link href="/register" style={{
+                background: '#534AB7', color: '#EEEDFE', fontSize: 13, fontWeight: 500,
+                padding: '8px 18px', borderRadius: 9, textDecoration: 'none',
+                border: '0.5px solid rgba(127,119,221,0.4)',
+              }}>
+                Get started free
+              </Link>
+            </motion.div>
           </div>
         </div>
-      </nav>
+      </motion.nav>
 
       {/* Hero */}
-      <section className="pt-32 pb-20 px-6 text-center">
-        <div className="max-w-3xl mx-auto">
-          {/* Live badge */}
-          <div className="inline-flex items-center gap-2 bg-dark-surface border border-dark-border rounded-full px-4 py-1.5 text-sm text-white/60 mb-8">
-            <span className="w-2 h-2 bg-emerald-500 rounded-full pulse-dot"></span>
+      <section style={{ paddingTop: 140, paddingBottom: 80, textAlign: 'center', padding: '140px 24px 80px' }}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4 }}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              background: 'rgba(255,255,255,0.04)',
+              border: '0.5px solid rgba(255,255,255,0.1)',
+              borderRadius: 20, padding: '5px 14px',
+              fontSize: 12, color: 'rgba(255,255,255,0.5)',
+              marginBottom: 32,
+            }}
+          >
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#1D9E75', display: 'inline-block', animation: 'pulse 2s infinite' }}></span>
             Now in public beta — 200+ teams onboarded
-          </div>
+          </motion.div>
 
-          <h1 className="text-5xl md:text-6xl font-semibold text-white leading-tight mb-6">
-            The SaaS infrastructure
-            <br />
-            <span className="text-brand-light">your team actually needs</span>
-          </h1>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            style={{ fontSize: 'clamp(36px, 6vw, 64px)', fontWeight: 700, color: '#fff', lineHeight: 1.15, marginBottom: 20, maxWidth: 700, margin: '0 auto 20px' }}
+          >
+            The SaaS infrastructure{' '}
+            <span style={{ color: '#7F77DD' }}>your team actually needs</span>
+          </motion.h1>
 
-          <p className="text-xl text-white/40 max-w-2xl mx-auto mb-10 leading-relaxed">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            style={{ fontSize: 17, color: 'rgba(255,255,255,0.4)', maxWidth: 500, margin: '0 auto 36px', lineHeight: 1.75 }}
+          >
             Multi-tenant workspaces, role-based access, Stripe billing, and team invites — all wired up and production ready.
-          </p>
+          </motion.p>
 
-          <div className="flex items-center justify-center gap-4 mb-16">
-            <Link
-              href="/register"
-              className="dark-btn px-8 py-3.5 text-lg"
-            >
-              Start for free
-            </Link>
-            <Link
-              href="/login"
-              className="dark-btn-ghost px-8 py-3.5 text-lg"
-            >
-              Sign in →
-            </Link>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, marginBottom: 64 }}
+          >
+            <motion.div whileHover={{ scale: 1.04, y: -1 }} whileTap={{ scale: 0.97 }}>
+              <Link href="/register" style={{
+                background: '#534AB7', color: '#EEEDFE',
+                padding: '12px 28px', borderRadius: 12, fontWeight: 600,
+                fontSize: 15, textDecoration: 'none',
+                border: '0.5px solid rgba(127,119,221,0.5)',
+                display: 'inline-block',
+              }}>
+                Start for free
+              </Link>
+            </motion.div>
+            <motion.div whileHover={{ scale: 1.04, y: -1 }} whileTap={{ scale: 0.97 }}>
+              <Link href="/login" style={{
+                color: 'rgba(255,255,255,0.6)',
+                padding: '12px 28px', borderRadius: 12, fontWeight: 500,
+                fontSize: 15, textDecoration: 'none',
+                border: '0.5px solid rgba(255,255,255,0.1)',
+                display: 'inline-block',
+                background: 'rgba(255,255,255,0.03)',
+              }}>
+                Sign in →
+              </Link>
+            </motion.div>
+          </motion.div>
+        </motion.div>
 
-          {/* Dashboard Preview */}
-          <div className="bg-dark-surface rounded-2xl border border-dark-border p-4 text-left shadow-2xl">
-            {/* Browser bar */}
-            <div className="flex items-center gap-2 mb-4">
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-emerald-500/80"></div>
+        {/* Dashboard mockup */}
+        <motion.div
+          initial={{ opacity: 0, y: 40, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.5 }}
+          style={{ maxWidth: 700, margin: '0 auto' }}
+        >
+          <div style={{
+            background: '#0f0f18',
+            border: '0.5px solid rgba(255,255,255,0.1)',
+            borderRadius: 16, padding: 16,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
+              <div style={{ display: 'flex', gap: 5 }}>
+                {['#EF4444', '#F59E0B', '#22C55E'].map(c => (
+                  <div key={c} style={{ width: 11, height: 11, borderRadius: '50%', background: c }}></div>
+                ))}
               </div>
-              <div className="flex-1 bg-dark-bg border border-dark-border rounded-md px-3 py-1 text-xs text-white/30">
-                app.saas-starter.com/dashboard
+              <div style={{ flex: 1, background: 'rgba(255,255,255,0.06)', border: '0.5px solid rgba(255,255,255,0.08)', borderRadius: 6, padding: '4px 12px' }}>
+                <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.25)' }}>app.saas-starter.com/dashboard</span>
               </div>
             </div>
-
-            {/* Fake dashboard */}
-            <div className="bg-dark-bg rounded-xl border border-dark-border overflow-hidden">
-              {/* Nav */}
-              <div className="flex items-center gap-1 px-4 py-3 border-b border-dark-border">
+            <div style={{ background: '#131320', borderRadius: 10, overflow: 'hidden', border: '0.5px solid rgba(255,255,255,0.06)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '10px 14px', borderBottom: '0.5px solid rgba(255,255,255,0.05)' }}>
                 {['Dashboard', 'Members', 'Billing', 'Settings'].map((item, i) => (
-                  <div
-                    key={item}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-default transition ${i === 0
-                        ? 'bg-brand-faint text-brand-muted border border-brand-border'
-                        : 'text-white/40'
-                      }`}
-                  >
-                    {item}
-                  </div>
+                  <div key={item} style={{
+                    padding: '5px 12px', borderRadius: 7, fontSize: 11, fontWeight: 500, cursor: 'pointer',
+                    background: i === 0 ? 'rgba(83,74,183,0.2)' : 'transparent',
+                    color: i === 0 ? '#AFA9EC' : 'rgba(255,255,255,0.35)',
+                    border: i === 0 ? '0.5px solid rgba(83,74,183,0.3)' : 'none',
+                  }}>{item}</div>
                 ))}
-                <div className="ml-auto flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-brand-faint flex items-center justify-center text-xs font-medium text-brand-muted">
-                    A
-                  </div>
-                  <span className="text-xs text-white/50">Alice Owner</span>
+                <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'rgba(83,74,183,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, color: '#AFA9EC' }}>A</div>
+                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>Alice Owner</span>
                 </div>
               </div>
-
-              {/* Stats */}
-              <div className="p-4 grid grid-cols-3 gap-3 mb-3">
+              <div style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 10 }}>
                 {[
-                  { label: 'Organization', value: 'Acme Corp', badge: '● Active', badgeColor: 'text-emerald-400' },
-                  { label: 'Members', value: '12', badge: '+3 this month', badgeColor: 'text-white/30' },
-                  { label: 'Plan', value: 'PRO', badge: '★ Renews Jan 1', badgeColor: 'text-brand-muted' },
-                ].map((stat) => (
-                  <div key={stat.label} className="bg-dark-surface rounded-xl p-3 border border-dark-border">
-                    <div className="text-xs text-white/30 mb-1">{stat.label}</div>
-                    <div className="text-base font-semibold text-white/90 mb-1">{stat.value}</div>
-                    <div className={`text-[10px] ${stat.badgeColor}`}>{stat.badge}</div>
+                  { label: 'Organization', value: 'Acme Corp', sub: '● Active', subColor: '#1D9E75' },
+                  { label: 'Members', value: '12', sub: '+3 this month', subColor: 'rgba(255,255,255,0.3)' },
+                  { label: 'Plan', value: 'PRO', sub: '★ Renews Jan 1', subColor: '#7F77DD' },
+                ].map(s => (
+                  <div key={s.label} style={{ background: 'rgba(255,255,255,0.04)', borderRadius: 8, padding: 10 }}>
+                    <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.3)', marginBottom: 4 }}>{s.label}</div>
+                    <div style={{ fontSize: 15, fontWeight: 500, color: '#fff', marginBottom: 3 }}>{s.value}</div>
+                    <div style={{ fontSize: 9, color: s.subColor }}>{s.sub}</div>
                   </div>
                 ))}
               </div>
-
-              {/* Members list preview */}
-              <div className="px-4 pb-4">
-                <div className="text-[10px] font-medium text-white/20 mb-2 uppercase tracking-wide">Team</div>
+              <div style={{ padding: '0 14px 14px' }}>
                 {[
-                  { name: 'Alice Owner', email: 'alice@acme.com', role: 'OWNER', color: 'bg-amber-500/10 text-amber-400 border border-amber-500/20', initials: 'AO' },
-                  { name: 'Bob Admin', email: 'bob@acme.com', role: 'ADMIN', color: 'bg-brand-faint text-brand-muted border border-brand-border', initials: 'BA' },
-                  { name: 'Carol Smith', email: 'carol@acme.com', role: 'MEMBER', color: 'bg-white/5 text-white/40 border border-white/10', initials: 'CS' },
-                ].map((m) => (
-                  <div key={m.email} className="flex items-center gap-3 py-2 border-b border-dark-border last:border-0">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-semibold ${m.color}`}>
-                      {m.initials}
+                  { name: 'Alice Owner', email: 'alice@acme.com', role: 'OWNER', roleColor: '#EF9F27', roleBg: 'rgba(239,159,39,0.12)' },
+                  { name: 'Bob Admin', email: 'bob@acme.com', role: 'ADMIN', roleColor: '#AFA9EC', roleBg: 'rgba(83,74,183,0.12)' },
+                  { name: 'Carol Smith', email: 'carol@acme.com', role: 'MEMBER', roleColor: 'rgba(255,255,255,0.4)', roleBg: 'rgba(255,255,255,0.06)' },
+                ].map(m => (
+                  <div key={m.email} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: '0.5px solid rgba(255,255,255,0.04)' }}>
+                    <div style={{ width: 24, height: 24, borderRadius: '50%', background: m.roleBg, color: m.roleColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 500 }}>
+                      {m.name[0]}
                     </div>
-                    <div className="flex-1">
-                      <div className="text-xs font-medium text-white/80">{m.name}</div>
-                      <div className="text-[10px] text-white/30">{m.email}</div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 11, fontWeight: 500, color: 'rgba(255,255,255,0.75)' }}>{m.name}</div>
+                      <div style={{ fontSize: 9, color: 'rgba(255,255,255,0.3)' }}>{m.email}</div>
                     </div>
-                    <span className={`text-[9px] px-2 py-0.5 rounded-full font-medium ${m.color}`}>
-                      {m.role}
-                    </span>
+                    <div style={{ fontSize: 9, padding: '2px 7px', borderRadius: 8, background: m.roleBg, color: m.roleColor, border: `0.5px solid ${m.roleColor}30` }}>{m.role}</div>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Features */}
-      <section id="features" className="py-20 px-6 bg-dark-surface/50 border-y border-dark-border">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-semibold text-white mb-3">
-              Everything you need to ship
-            </h2>
-            <p className="text-white/40 text-lg">
-              Production-grade features built in from day one
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {features.map((f) => (
-              <div
+      <section id="features" style={{ padding: '80px 24px', background: 'rgba(255,255,255,0.01)' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            style={{ textAlign: 'center', marginBottom: 48 }}
+          >
+            <h2 style={{ fontSize: 32, fontWeight: 600, color: '#fff', marginBottom: 10 }}>Everything you need to ship</h2>
+            <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.4)' }}>Production-grade features built in from day one</p>
+          </motion.div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+            {features.map((f, i) => (
+              <motion.div
                 key={f.title}
-                className="dark-card p-6 cursor-default"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.07 }}
+                whileHover={{ y: -4, borderColor: 'rgba(255,255,255,0.15)' }}
+                style={{
+                  background: f.color,
+                  border: `0.5px solid ${f.border}`,
+                  borderRadius: 14, padding: 20, cursor: 'default',
+                  transition: 'border-color 0.25s ease',
+                }}
               >
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl mb-4 ${f.color}`}>
-                  {f.icon}
-                </div>
-                <div className="font-semibold text-white/90 mb-2">{f.title}</div>
-                <div className="text-sm text-white/40 leading-relaxed">{f.desc}</div>
-              </div>
+                <div style={{ fontSize: 22, marginBottom: 10 }}>{f.icon}</div>
+                <div style={{ fontSize: 13, fontWeight: 500, color: '#fff', marginBottom: 6 }}>{f.title}</div>
+                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 1.6 }}>{f.desc}</div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="py-20 px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-3xl font-semibold text-white mb-3">Simple pricing</h2>
-          <p className="text-white/40 text-lg mb-8">No hidden fees. Cancel anytime.</p>
+      <section id="pricing" style={{ padding: '80px 24px' }}>
+        <div style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center' }}>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <h2 style={{ fontSize: 32, fontWeight: 600, color: '#fff', marginBottom: 10 }}>Simple pricing</h2>
+            <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.4)', marginBottom: 32 }}>No hidden fees. Cancel anytime.</p>
 
-          {/* Toggle */}
-          <div className="inline-flex bg-dark-surface border border-dark-border rounded-xl p-1 mb-10">
-            <button
-              onClick={() => setBilling('monthly')}
-              className={`px-5 py-2 rounded-lg text-sm font-medium transition ${billing === 'monthly'
-                  ? 'bg-brand text-white'
-                  : 'text-white/40 hover:text-white/70'
-                }`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setBilling('yearly')}
-              className={`px-5 py-2 rounded-lg text-sm font-medium transition ${billing === 'yearly'
-                  ? 'bg-brand text-white'
-                  : 'text-white/40 hover:text-white/70'
-                }`}
-            >
-              Yearly{' '}
-              <span className={`${billing === 'yearly' ? 'text-emerald-300' : 'text-emerald-500'} font-semibold ml-1`}>-20%</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Free */}
-            <div className="dark-card p-6 text-left flex flex-col">
-              <div className="text-[10px] font-medium text-white/30 uppercase tracking-widest mb-2">Free</div>
-              <div className="text-4xl font-semibold text-white mb-1">$0<span className="text-base font-normal text-white/30">/mo</span></div>
-              <div className="text-sm text-white/40 mb-6">For solo builders</div>
-              {['Up to 3 members', 'Basic features'].map((f) => (
-                <div key={f} className="flex items-center gap-2 text-xs text-white/60 mb-2">
-                  <span className="text-emerald-500 text-[10px]">✓</span> {f}
-                </div>
+            {/* Toggle */}
+            <div style={{ display: 'inline-flex', background: 'rgba(255,255,255,0.05)', border: '0.5px solid rgba(255,255,255,0.08)', borderRadius: 12, padding: 4, marginBottom: 40 }}>
+              {(['monthly', 'yearly'] as const).map((type) => (
+                <motion.button
+                  key={type}
+                  onClick={() => setBilling(type)}
+                  whileTap={{ scale: 0.97 }}
+                  style={{
+                    padding: '7px 20px', borderRadius: 9, fontSize: 12, fontWeight: 500, border: 'none', cursor: 'pointer',
+                    background: billing === type ? '#534AB7' : 'transparent',
+                    color: billing === type ? '#EEEDFE' : 'rgba(255,255,255,0.4)',
+                    transition: 'all 0.2s cubic-bezier(0.4,0,0.2,1)',
+                  }}
+                >
+                  {type.charAt(0).toUpperCase() + type.slice(1)}
+                  {type === 'yearly' && <span style={{ color: billing === 'yearly' ? '#86efac' : '#1D9E75', marginLeft: 6 }}>-20%</span>}
+                </motion.button>
               ))}
-              <div className="flex items-center gap-2 text-xs text-white/20 mb-6 flex-1">
-                <span className="text-[10px]">✗</span> Priority support
-              </div>
-              <Link href="/register" className="dark-btn-ghost w-full text-center mt-4">
-                Get started free
-              </Link>
             </div>
+          </motion.div>
 
-            {/* Pro */}
-            <div className="dark-card p-6 text-left relative flex flex-col" style={{ background: 'rgba(83,74,183,0.12)', borderColor: 'rgba(83,74,183,0.35)' }}>
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                Most popular
-              </div>
-              <div className="text-[10px] font-medium text-brand-muted uppercase tracking-widest mb-2">Pro</div>
-              <div className="text-4xl font-semibold text-white mb-1">
-                {prices[billing].pro}<span className="text-base font-normal text-white/50">/mo</span>
-              </div>
-              <div className="text-sm text-brand-light mb-6">For growing teams</div>
-              {['Up to 20 members', 'All features', 'Priority support'].map((f) => (
-                <div key={f} className="flex items-center gap-2 text-xs text-white/80 mb-2">
-                  <span className="text-emerald-400 text-[10px]">✓</span> {f}
-                </div>
-              ))}
-              <div className="mb-6 flex-1"></div>
-              <Link href="/register" className="dark-btn w-full text-center mt-4">
-                Get started
-              </Link>
-            </div>
-
-            {/* Enterprise */}
-            <div className="dark-card p-6 text-left flex flex-col">
-              <div className="text-[10px] font-medium text-white/30 uppercase tracking-widest mb-2">Enterprise</div>
-              <div className="text-4xl font-semibold text-white mb-1">
-                {prices[billing].enterprise}<span className="text-base font-normal text-white/30">/mo</span>
-              </div>
-              <div className="text-sm text-white/40 mb-6">For large organizations</div>
-              {['Unlimited members', 'All features', 'Dedicated support'].map((f) => (
-                <div key={f} className="flex items-center gap-2 text-xs text-white/60 mb-2">
-                  <span className="text-emerald-500 text-[10px]">✓</span> {f}
-                </div>
-              ))}
-              <div className="mb-6 flex-1"></div>
-              <Link href="/register" className="dark-btn-ghost w-full text-center mt-4">
-                Contact sales
-              </Link>
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+            {[
+              {
+                name: 'FREE', price: '$0', desc: 'For solo builders',
+                features: ['Up to 3 members', 'Basic features'], missing: ['Priority support'],
+                style: { background: '#0f0f18', border: '0.5px solid rgba(255,255,255,0.08)' },
+              },
+              {
+                name: 'PRO', price: prices[billing].pro, desc: 'For growing teams',
+                features: ['Up to 20 members', 'All features', 'Priority support'], missing: [],
+                style: { background: 'rgba(83,74,183,0.12)', border: '1.5px solid rgba(83,74,183,0.4)' },
+                featured: true,
+              },
+              {
+                name: 'ENTERPRISE', price: prices[billing].enterprise, desc: 'For large orgs',
+                features: ['Unlimited members', 'All features', 'Dedicated support'], missing: [],
+                style: { background: '#0f0f18', border: '0.5px solid rgba(255,255,255,0.08)' },
+              },
+            ].map((plan, i) => (
+              <motion.div
+                key={plan.name}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.1 }}
+                whileHover={{ y: -6 }}
+                style={{ ...plan.style, borderRadius: 16, padding: 24, textAlign: 'left', position: 'relative', cursor: 'default' }}
+              >
+                {(plan as any).featured && (
+                  <div style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: 'rgba(239,159,39,0.15)', border: '0.5px solid rgba(239,159,39,0.3)', color: '#EF9F27', fontSize: 9, fontWeight: 500, padding: '3px 12px', borderRadius: 20, whiteSpace: 'nowrap' }}>
+                    Most popular
+                  </div>
+                )}
+                <div style={{ fontSize: 10, fontWeight: 500, color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>{plan.name}</div>
+                <div style={{ fontSize: 36, fontWeight: 600, color: '#fff', marginBottom: 4 }}>{plan.price}<span style={{ fontSize: 13, fontWeight: 400, color: 'rgba(255,255,255,0.3)' }}>/mo</span></div>
+                <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', marginBottom: 18 }}>{plan.desc}</div>
+                {plan.features.map(f => (
+                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'rgba(255,255,255,0.6)', marginBottom: 8 }}>
+                    <span style={{ color: '#1D9E75', fontSize: 11 }}>✓</span> {f}
+                  </div>
+                ))}
+                {plan.missing.map(f => (
+                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'rgba(255,255,255,0.2)', marginBottom: 8 }}>
+                    <span style={{ fontSize: 11 }}>✗</span> {f}
+                  </div>
+                ))}
+                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} style={{ marginTop: 20 }}>
+                  <Link href="/register" style={{
+                    display: 'block', textAlign: 'center', padding: '9px 0', borderRadius: 9, fontSize: 12, fontWeight: 500, textDecoration: 'none',
+                    background: (plan as any).featured ? '#534AB7' : 'rgba(255,255,255,0.06)',
+                    color: (plan as any).featured ? '#EEEDFE' : 'rgba(255,255,255,0.5)',
+                    border: (plan as any).featured ? '0.5px solid rgba(127,119,221,0.4)' : '0.5px solid rgba(255,255,255,0.1)',
+                  }}>
+                    Get started
+                  </Link>
+                </motion.div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Footer CTA */}
-      <section className="py-20 px-6 border-t border-dark-border text-center">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="text-3xl font-semibold text-white mb-4">
-            Ready to ship your SaaS?
-          </h2>
-          <p className="text-white/40 mb-8 text-lg">
-            Join hundreds of teams already building on SaaS Starter
-          </p>
-          <Link
-            href="/register"
-            className="dark-btn inline-block px-8 py-3.5 text-lg"
-          >
+      <motion.section
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        style={{ padding: '80px 24px', borderTop: '0.5px solid rgba(255,255,255,0.06)', textAlign: 'center' }}
+      >
+        <h2 style={{ fontSize: 28, fontWeight: 600, color: '#fff', marginBottom: 12 }}>Ready to ship your SaaS?</h2>
+        <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.4)', marginBottom: 28 }}>Join hundreds of teams already building</p>
+        <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }}>
+          <Link href="/register" style={{
+            display: 'inline-block', background: '#534AB7', color: '#EEEDFE',
+            padding: '12px 32px', borderRadius: 12, fontWeight: 600, fontSize: 15, textDecoration: 'none',
+            border: '0.5px solid rgba(127,119,221,0.4)',
+          }}>
             Start building for free →
           </Link>
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
+
+      <style>{`
+        @keyframes pulse {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.5; transform: scale(1.3); }
+        }
+      `}</style>
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function Sidebar({ user, org, logout, activeOrganizationId, setActiveOrga
             {/* Org Switcher */}
             <div className="p-4 border-b border-gray-200">
                 <div className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wider">Workspace</div>
-                <select 
+                <select
                     className="w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5 mb-2"
                     value={activeOrganizationId || ''}
                     onChange={(e) => setActiveOrganizationId(e.target.value)}
@@ -47,7 +47,7 @@ export function Sidebar({ user, org, logout, activeOrganizationId, setActiveOrga
                         </option>
                     ))}
                 </select>
-                <button 
+                <button
                     onClick={() => router.push('/create-org')}
                     className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
                 >
@@ -66,11 +66,10 @@ export function Sidebar({ user, org, logout, activeOrganizationId, setActiveOrga
                     <Link
                         key={item.href}
                         href={item.href}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                            pathname === item.href
-                                ? 'bg-indigo-50 text-indigo-700'
-                                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                        }`}
+                        className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${pathname === item.href
+                            ? 'bg-indigo-50 text-indigo-700'
+                            : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                            }`}
                     >
                         <span>{item.icon}</span>
                         {item.label}
